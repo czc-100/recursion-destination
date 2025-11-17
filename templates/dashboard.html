@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/static/styles/dashboard.css">
+</head>
+<body>
+    <div id="dashboard">
+        <h1>Dashboard</h1>
+        <div id="error-message" style="color: red; display: none;"></div>
+        <div id="project-stats">
+            <h2>Active Projects</h2>
+            <ul id="projects-list"></ul>
+        </div>
+        <div id="client-stats">
+            <h2>Clients</h2>
+            <ul id="clients-list"></ul>
+        </div>
+        <div id="task-stats">
+            <h2>Task Statistics</h2>
+            <p id="task-count"></p>
+        </div>
+    </div>
+    <script>
+        async function fetchDashboardData() {
+            try {
+                const response = await fetch('/dashboard');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch data');
+                }
+                const data = await response.json();
+                renderDashboard(data);
+            } catch (error) {
+                document.getElementById('error-message').innerText = error.message;
+                document.getElementById('error-message').style.display = 'block';
+            }
+        }
+
+        function renderDashboard(data) {
+            const projectsList = document.getElementById('projects-list');
+            const clientsList = document.getElementById('clients-list');
+            const taskCount = document.getElementById('task-count');
+
+            projectsList.innerHTML = '';
+            clientsList.innerHTML = '';
+            taskCount.innerText = `Total Tasks: ${data.taskCount}`;
+
+            data.projects.forEach(project => {
+                const li = document.createElement('li');
+                li.innerText = project.name;
+                projectsList.appendChild(li);
+            });
+
+            data.clients.forEach(client => {
+                const li = document.createElement('li');
+                li.innerText = client.name;
+                clientsList.appendChild(li);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchDashboardData);
+    </script>
+</body>
+</html>
